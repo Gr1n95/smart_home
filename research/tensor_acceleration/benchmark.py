@@ -120,11 +120,18 @@ def _read_integer(path: str) -> int | None:
         return None
 
 
+# Keep the existing temperature_mC CSV field for the Pi SoC; the PCIe Edge TPU
+# has its OWN junction sensor. Never substitute the SoC value for a missing TPU read.
+TELEMETRY_SOURCES = {
+    "temperature_mC": "/sys/class/thermal/thermal_zone0/temp",
+    "coral_temp_mC": "/sys/class/apex/apex_0/temp",
+    "cpu_freq_kHz": "/sys/devices/system/cpu/cpu0/cpufreq/scaling_cur_freq",
+}
+
+
 def pi_telemetry() -> dict[str, int | None]:
-    return {
-        "temperature_mC": _read_integer("/sys/class/thermal/thermal_zone0/temp"),
-        "cpu_freq_kHz": _read_integer("/sys/devices/system/cpu/cpu0/cpufreq/scaling_cur_freq"),
-    }
+    """Read both independent sensors and CPU frequency AFTER the timed call."""
+    return {field: _read_integer(path) for field, path in TELEMETRY_SOURCES.items()}
 
 
 def _sha256(path: Path) -> str:
@@ -269,6 +276,11 @@ def main(argv: Sequence[str] | None = None) -> int:
                         "numpy": _version("numpy"), "pycoral": _version("pycoral"),
                         "tflite_runtime": _version("tflite-runtime"), "git_commit": _git_sha(),
                         **initialization},
+        "telemetry": {"sources": TELEMETRY_SOURCES,
+                      "units": {"temperature_mC": "m°C", "coral_temp_mC": "m°C",
+                                "cpu_freq_kHz": "kHz"},
+                      "initial_sample": pi_telemetry(),
+                      "missing": "blank CSV cell: sysfs value unavailable or unreadable"},
     }
     args.output_dir.mkdir(parents=True, exist_ok=True)
     (args.output_dir / "manifest.json").write_text(
@@ -276,7 +288,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     (args.output_dir / "output_comparison.json").write_text(
         json.dumps(diagnostics, indent=2) + "\n", encoding="utf-8")
     fields = ["session", "block", "position", "mode", "input_id", "set_ns", "invoke_ns",
-              "get_ns", "total_ns", "temperature_mC", "cpu_freq_kHz"]
+              "get_ns", "total_ns", "temperature_mC", "coral_temp_mC", "cpu_freq_kHz"]
     # Keep CSV file I/O outside the measured experiment to avoid cache/scheduler noise.
     rows = list(run_blocks(cpu, tpu, tensors, sessions=args.sessions, blocks=args.blocks,
                            warmups=args.warmup, telemetry=pi_telemetry))
