@@ -2,7 +2,7 @@
 
 > Контроль климата, газа, света, трекинг радаром, СКУД по лицу и отпечатку, голосовой ассистент **Astra**. Полностью офлайн, 2x Pi, Coral M.2 TPU.
 
-**Отдельное направление для конкурса научных работ:** [содержание на согласование](./docs/15_TENSOR_ACCELERATOR_CONTEST_OUTLINE.md), [проект введения](./docs/17_TENSOR_ACCELERATION_INTRODUCTION.md), [раздел 1 об основах тензорных вычислений](./docs/18_TENSOR_ACCELERATION_CHAPTER_1.md), [черновик рукописи со старой структурой (требует переработки)](./docs/16_TENSOR_ACCELERATION_MANUSCRIPT.md) и [программа исследования](./docs/14_TENSOR_ACCELERATOR_RPI5_STUDY.md) о **принципах тензорного ускорения и его выигрыше относительно CPU того же Raspberry Pi 5**. [Протокол и инструмент измерений](./research/tensor_acceleration/README.md) готовятся отдельно. Coral M.2 — экспериментальный образец, **полный конвейер детекции лиц** — основная прикладная задача. Результатов измерений пока нет; приведённые ниже в старом дипломном черновике числа ускорения **не подтверждены**.
+**Отдельное направление для конкурса научных работ:** [содержание на согласование](./docs/15_TENSOR_ACCELERATOR_CONTEST_OUTLINE.md), [проект введения](./docs/17_TENSOR_ACCELERATION_INTRODUCTION.md), [раздел 1](./docs/18_TENSOR_ACCELERATION_CHAPTER_1.md), [раздел 2](./docs/19_TENSOR_ACCELERATION_CHAPTER_2.md) и [раздел 3 с технико-экономическим сопоставлением](./docs/23_TENSOR_ACCELERATION_CHAPTER_3.md). [Протокол и инструмент измерений](./research/tensor_acceleration/README.md) ведутся отдельно; [старая рукопись](./docs/16_TENSOR_ACCELERATION_MANUSCRIPT.md) содержит отклонённую структуру. Coral M.2 — экспериментальный образец, **локальная детекция лиц** — прикладная задача. Из аппаратных результатов представлены сообщённые автором медианы времени `invoke()`; задержка «кадр → рамки» и качество по разметке ими не установлены. Числа ускорения из старого дипломного черновика **не подтверждены**.
 
 **Финальная структура для диплома:**
 - **Pi4 — SERVER + ASTRA BRAIN** (192.168.4.1): Mosquitto, HA, InfluxDB (история), регулятор (автоматика), Astra Core (Piper TTS + Ollama), ESP control, GarageNet AP
@@ -33,8 +33,9 @@
 21. [**16_TENSOR_ACCELERATION_MANUSCRIPT.md**](./docs/16_TENSOR_ACCELERATION_MANUSCRIPT.md) — прежний черновик рукописи с отвергнутой структурой; содержимое ещё не перенесено под новое содержание
 22. [**17_TENSOR_ACCELERATION_INTRODUCTION.md**](./docs/17_TENSOR_ACCELERATION_INTRODUCTION.md) — проект введения по образцу: до аппаратных опытов без вымышленных результатов и апробации
 23. [**18_TENSOR_ACCELERATION_CHAPTER_1.md**](./docs/18_TENSOR_ACCELERATION_CHAPTER_1.md) — новый раздел 1 (ориентир ~15 страниц): математические основы, вычисления над тензорами, память, INT8, модели задержки, обзор исследований и выводы
-24. [**19_TENSOR_ACCELERATION_CHAPTER_2.md**](./docs/19_TENSOR_ACCELERATION_CHAPTER_2.md) — раздел 2: алгоритм обработки кадра (2.1) и разработка инструмента измерения (2.2)
-25. [**research/tensor_acceleration/**](./research/tensor_acceleration/README.md) — воспроизводимый протокол, диагностическая программа измерения времени и тесты
+24. [**19_TENSOR_ACCELERATION_CHAPTER_2.md**](./docs/19_TENSOR_ACCELERATION_CHAPTER_2.md) — раздел 2: алгоритм, диагностическая программа, стенд, предварительные медианы `invoke()` и выводы (2.1–2.5)
+25. [**23_TENSOR_ACCELERATION_CHAPTER_3.md**](./docs/23_TENSOR_ACCELERATION_CHAPTER_3.md) — раздел 3: сопоставление стоимости Pi 5 и Pi 5 + Coral M.2, технические критерии выбора
+26. [**research/tensor_acceleration/**](./research/tensor_acceleration/README.md) — воспроизводимый протокол, диагностическая программа измерения времени и тесты
 
 ## 🚀 Быстрый старт
 
