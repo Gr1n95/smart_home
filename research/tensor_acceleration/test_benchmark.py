@@ -1,8 +1,13 @@
 """Hardware-free unit tests for the paired measurement protocol."""
 
+import csv
+import json
+import tempfile
 import unittest
+from pathlib import Path
+from unittest.mock import patch
 
-from benchmark import measure_once, run_blocks, validate_pair
+from benchmark import TELEMETRY_SOURCES, main, measure_once, pi_telemetry, run_blocks, validate_pair
 
 
 class FakeInterpreter:
@@ -92,6 +97,56 @@ class BenchmarkTests(unittest.TestCase):
             list(run_blocks(cpu, tpu, [], sessions=1, blocks=1, warmups=0))
         with self.assertRaises(ValueError):
             list(run_blocks(cpu, tpu, [b"a"], sessions=1, blocks=0, warmups=0))
+
+    def test_soc_and_coral_sensors_are_distinct_and_missing_is_not_substituted(self):
+        self.assertEqual(TELEMETRY_SOURCES["temperature_mC"],
+                         "/sys/class/thermal/thermal_zone0/temp")
+        self.assertEqual(TELEMETRY_SOURCES["coral_temp_mC"],
+                         "/sys/class/apex/apex_0/temp")
+        values = {TELEMETRY_SOURCES["temperature_mC"]: 61000,
+                  TELEMETRY_SOURCES["coral_temp_mC"]: 70000,
+                  TELEMETRY_SOURCES["cpu_freq_kHz"]: 2200000}
+        with patch("benchmark._read_integer", side_effect=values.get):
+            self.assertEqual(pi_telemetry(), {"temperature_mC": 61000,
+                                             "coral_temp_mC": 70000,
+                                             "cpu_freq_kHz": 2200000})
+        values.pop(TELEMETRY_SOURCES["coral_temp_mC"])
+        with patch("benchmark._read_integer", side_effect=values.get):
+            telemetry = pi_telemetry()
+            self.assertIsNone(telemetry["coral_temp_mC"])
+            self.assertEqual(telemetry["temperature_mC"], 61000)
+
+    def test_csv_manifest_keep_sources_and_missing_coral_value(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            cpu_model, tpu_model, output = root / "cpu.tflite", root / "tpu.tflite", root / "run"
+            cpu_model.write_bytes(b"cpu")
+            tpu_model.write_bytes(b"tpu")
+            initialization = {"cpu_init_ns": 0, "tpu_init_ns": 0,
+                              "devices": [{"type": "pci", "path": "/dev/apex_0"}]}
+            telemetry = {"temperature_mC": 61000, "coral_temp_mC": None,
+                         "cpu_freq_kHz": 2200000}
+            with patch("benchmark._create_interpreters",
+                       return_value=(FakeInterpreter(), FakeInterpreter(), initialization)), \
+                 patch("benchmark._prepared_tensors", return_value=[b"input"]), \
+                 patch("benchmark._compare_outputs", return_value=[]), \
+                 patch("benchmark.pi_telemetry", return_value=telemetry), \
+                 patch("builtins.print"):
+                self.assertEqual(main(["--cpu-model", str(cpu_model),
+                                       "--tpu-model", str(tpu_model),
+                                       "--synthetic", "--num-inputs", "1",
+                                       "--output-dir", str(output),
+                                       "--sessions", "1", "--blocks", "1", "--warmup", "0"]), 0)
+            with (output / "runs.csv").open(newline="", encoding="utf-8") as source:
+                rows = list(csv.DictReader(source))
+            self.assertEqual(len(rows), 4)  # ABBA with one input, no real TPU involved.
+            self.assertEqual({r["temperature_mC"] for r in rows}, {"61000"})
+            self.assertEqual({r["coral_temp_mC"] for r in rows}, {""})
+            self.assertEqual({r["cpu_freq_kHz"] for r in rows}, {"2200000"})
+            manifest = json.loads((output / "manifest.json").read_text(encoding="utf-8"))
+            self.assertEqual(manifest["telemetry"]["sources"], TELEMETRY_SOURCES)
+            self.assertIsNone(manifest["telemetry"]["initial_sample"]["coral_temp_mC"])
+            self.assertTrue(manifest["synthetic"])
 
 
 if __name__ == "__main__":
