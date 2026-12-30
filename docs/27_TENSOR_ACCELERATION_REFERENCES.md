@@ -1,6 +1,6 @@
-# Список использованной литературы
+# Список использованных источников
 
-Перечень ниже переносит **двенадцать позиций из присланной автором редакции** («1.4 НР.pdf», с. 9–10) в порядке автора. Для проверяемости приведены оригинальные названия публикаций и доступные адреса первоисточников; неполные в PDF выходные сведения уточнены по ним. Работы о мобильных GPU, серверном TPU и общих архитектурах **не** служат источником измерений Coral M.2 на Raspberry Pi 5.
+Научные публикации по тензорным вычислениям, квантованию и детекции объектов приведены с оригинальными названиями и адресами первоисточников. Сведения об архитектуре серверного TPU и мобильных GPU используются для теоретического сопоставления, а не как источник измерений Coral M.2 на Raspberry Pi 5.
 
 1. LeCun Y., Bengio Y., Hinton G. [Deep learning](https://doi.org/10.1038/nature14539) // *Nature*. 2015. Vol. 521. P. 436–444. DOI: 10.1038/nature14539.
 2. Krizhevsky A., Sutskever I., Hinton G. E. [ImageNet Classification with Deep Convolutional Neural Networks](https://papers.nips.cc/paper/4824-imagenet-classification-with-deep-convolutional-neural-networks) // *Advances in Neural Information Processing Systems*. 2012. Vol. 25. P. 1097–1105.
@@ -14,5 +14,7 @@
 10. Williams S., Waterman A., Patterson D. [Roofline: An Insightful Visual Performance Model for Multicore Architectures](https://doi.org/10.1145/1498765.1498785) // *Communications of the ACM*. 2009. Vol. 52, No. 4. P. 65–76. DOI: 10.1145/1498765.1498785.
 11. Liu W. et al. [SSD: Single Shot MultiBox Detector](https://doi.org/10.1007/978-3-319-46448-0_2) // *Computer Vision – ECCV 2016*. 2016. P. 21–37. DOI: 10.1007/978-3-319-46448-0_2.
 12. Amdahl G. M. [Validity of the Single Processor Approach to Achieving Large Scale Computing Capabilities](https://doi.org/10.1145/1465482.1465560) // *Proceedings of the AFIPS Spring Joint Computer Conference*. 1967. P. 483–485. DOI: 10.1145/1465482.1465560.
+13. Minott D., Siddiqui S., Haddad R. J. [Benchmarking Edge AI Platforms: Performance Analysis of NVIDIA Jetson and Raspberry Pi 5 with Coral TPU](https://doi.org/10.1109/SOUTHEASTCON56624.2025.10971592) // *IEEE SoutheastCon Conference Proceedings*. 2025. DOI: 10.1109/SOUTHEASTCON56624.2025.10971592.
+14. Alqahtani D. K., Cheema M. A., Rodriguez M. A., Toosi A. N. [A Comprehensive Evaluation of Deep Learning Object Detection Models on Heterogeneous Edge Devices](https://arxiv.org/abs/2409.16808v2). 2026. arXiv:2409.16808v2.
 
-**Технические источники и цены.** Этот авторский список научных публикаций не заменяет ссылки на [документацию Coral, TensorFlow и Raspberry Pi в разделе 1](./18_TENSOR_ACCELERATION_CHAPTER_1.md) и на [карточки товаров и расчёт цен в разделе 3](./23_TENSOR_ACCELERATION_CHAPTER_3.md). Их URL и версии указаны непосредственно в соответствующих разделах. При подготовке окончательной сквозной нумерации ссылок научные публикации и технические источники следует свести в один список: сейчас нумерация ссылок внутри раздела 1 локальная и не совпадает с нумерацией данного авторского перечня.
+Электронные ссылки на техническую документацию Coral, TensorFlow и Raspberry Pi приведены непосредственно в [разделе 1](./18_TENSOR_ACCELERATION_CHAPTER_1.md), на использованные новостные сообщения — во [введении](./17_TENSOR_ACCELERATION_INTRODUCTION.md), а на карточки товаров — в [разделе 3](./23_TENSOR_ACCELERATION_CHAPTER_3.md).
